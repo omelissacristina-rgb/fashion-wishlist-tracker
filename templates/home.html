@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion Wishlist Tracker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1> Fashion Wishlist Tracker </h1>
+
+    <p class="subtitle">
+        Save all your dream fashion items in one place 
+    </p>
+
+    <form id="wishlist-form">
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Item Name"
+            required
+        >
+
+        <select id="category">
+            <option>Dresses</option>
+            <option>Shoes</option>
+            <option>Bags</option>
+            <option>Accessories</option>
+            <option>Tops</option>
+        </select>
+
+        <input
+            type="number"
+            id="price"
+            placeholder="Price"
+            step="0.01"
+            required
+        >
+
+        <select id="priority">
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+        </select>
+
+        <button type="submit">
+            Add Item 
+        </button>
+        
+    </form>
+
+    <h2>My Wishlist</h2>
+
+    <div id="items"></div>
+
+</div>
+
+<script>
+
+async function loadItems() {
+
+    const response = await fetch("/items");
+    const items = await response.json();
+
+    const container = document.getElementById("items");
+
+    container.innerHTML = "";
+
+    items.forEach(item => {
+
+    container.innerHTML += `
+        <div class="card">
+
+            <h3>${item.name}</h3>
+
+            <p>Category: ${item.category}</p>
+
+            <p>Price: ${item.formatted_price}</p>
+
+            <p>Priority: ${item.priority}</p>
+
+            <p>
+                Status:
+                ${item.purchased ? "Bought ✅" : "Not Bought 🛍️"}
+            </p>
+
+            <button onclick="markBought(${item.id})">
+                Bought ✅
+            </button>
+
+        </div>
+    `;
+});}
+
+document
+.getElementById("wishlist-form")
+.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    await fetch("/items", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+            name:
+            document.getElementById("name").value,
+
+            category:
+            document.getElementById("category").value,
+
+            price:
+            document.getElementById("price").value,
+
+            priority:
+            document.getElementById("priority").value
+
+        })
+    });
+
+    e.target.reset();
+
+    loadItems();
+});
+
+async function markBought(id) {
+
+    await fetch(`/items/${id}/purchase`, {
+        method: "PUT"
+    });
+
+    loadItems();
+}
+
+
+loadItems();
+
+</script>
+
+</body>
+</html>
